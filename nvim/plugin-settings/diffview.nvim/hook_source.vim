@@ -24,6 +24,7 @@ lua << EOF
         end
 
         local refocus_panel = false
+        local is_initial_open = true
 
         view.emitter:on("file_open_pre", function(_, entry)
           if (entry.status == "A" or entry.status == "?") and not entry.layout:instanceof(Diff1) then
@@ -32,7 +33,14 @@ lua << EOF
           refocus_panel = view.panel:is_focused()
         end)
         -- Switching layouts creates new windows, which steals focus from the panel
-        view.emitter:on("file_open_post", function()
+        view.emitter:on("file_open_post", function(_, entry)
+          -- Show no file until one is selected in the panel
+          if is_initial_open then
+            is_initial_open = false
+            entry.layout:detach_files()
+            view.cur_layout:open_null()
+            view.nulled = true
+          end
           if refocus_panel and not view.panel:is_focused() then
             view.panel:focus()
           end
