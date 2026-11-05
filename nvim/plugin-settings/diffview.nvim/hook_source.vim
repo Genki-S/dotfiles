@@ -1,8 +1,14 @@
 lua << EOF
   local expanded_file_panel_height = 10
+  local actions = require("diffview.actions")
 
   require("diffview").setup({
     use_icons = false,
+    keymaps = {
+      file_panel = {
+        { "n", "<cr>", actions.focus_entry, { desc = "Open the diff and focus it" } },
+      },
+    },
     file_panel = {
       win_config = {
         position = "top",
