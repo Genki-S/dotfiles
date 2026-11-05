@@ -18,6 +18,12 @@ lua << EOF
       listing_style = "list",
     },
     hooks = {
+      -- Diff mode is meaningless with a single window, and it makes Tagbar ignore the buffer
+      diff_buf_win_enter = function(_, _, ctx)
+        if ctx.layout_name == "diff1_plain" then
+          vim.opt_local.diff = false
+        end
+      end,
       view_opened = function(view)
         if view.class:name() ~= "DiffView" then
           return
