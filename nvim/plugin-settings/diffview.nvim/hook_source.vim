@@ -1,6 +1,7 @@
 lua << EOF
   local expanded_file_panel_height = 10
   local actions = require("diffview.actions")
+  local Diff1 = require("diffview.scene.layouts.diff_1").Diff1
 
   require("diffview").setup({
     use_icons = false,
@@ -21,6 +22,21 @@ lua << EOF
         if view.class:name() ~= "DiffView" then
           return
         end
+
+        local refocus_panel = false
+
+        view.emitter:on("file_open_pre", function(_, entry)
+          if (entry.status == "A" or entry.status == "?") and not entry.layout:instanceof(Diff1) then
+            entry:convert_layout(Diff1)
+          end
+          refocus_panel = view.panel:is_focused()
+        end)
+        -- Switching layouts creates new windows, which steals focus from the panel
+        view.emitter:on("file_open_post", function()
+          if refocus_panel and not view.panel:is_focused() then
+            view.panel:focus()
+          end
+        end)
 
         local panel = view.panel
 
