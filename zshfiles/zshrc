@@ -99,6 +99,8 @@ alias tfp='tf plan'
 alias tfa='tf apply'
 alias tfw='tf workspace'
 
+alias ax='atool -x'
+
 function zh() {
   if [[ $EDITOR =~ vim ]]; then
     $EDITOR +'normal G' $HOME/.zsh_history
